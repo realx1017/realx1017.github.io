@@ -2,7 +2,7 @@
 title: "🤖 Designing an AI-Driven Incident Analysis System with AWS Bedrock and Slack Interactivity"
 description: "Architectural review and build guide of a serverless AI Ops bot that diagnoses cloud infrastructure states and traces root causes upon CloudWatch Alarms with a single click in Slack."
 pubDate: "2026-07-01"
-heroImage: ""
+heroImage: "../../../assets/hero_slack_alarm.jpg"
 categories: ["AWS", "Generative AI", "Bedrock", "Slackbot"]
 ---
 

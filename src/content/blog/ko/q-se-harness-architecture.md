@@ -2,7 +2,7 @@
 title: "🦊 Q-SE Harness 기술 아키텍처 및 상세 운영 표준"
 description: "Terraform 및 OpenTofu 리소스를 안전하게 관리하는 IaC 전용 에이전트 하네스(Q-SE Harness)의 구조와 가드레일, 자가 학습 엔진 기술 명세"
 pubDate: "2026-06-02"
-heroImage: ""
+heroImage: "../../../assets/hero_harness_arch.jpg"
 categories: ["Infrastructure", "Terraform", "Security"]
 ---
 

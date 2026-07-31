@@ -2,7 +2,7 @@
 title: "🐳 로컬 Docker 환경에서 OpenTelemetry와 Grafana LGTM 스택 구축하기"
 description: "OTel Collector와 Grafana LGTM(Loki, Grafana, Tempo, Prometheus) 스택을 연동하고, Python/Java 앱의 Observability(Trace, Metric, Log)를 RED 지표 대시보드로 통합 시각화하는 과정 분석"
 pubDate: "2026-07-31"
-heroImage: ""
+heroImage: "../../../assets/hero_otel_lgtm.jpg"
 categories: ["DevOps", "Observability", "Docker", "OpenTelemetry"]
 ---
 

@@ -2,7 +2,7 @@
 title: "📞 Guide to Building an Amazon Connect-Based Automated On-Call Voice Alert System"
 description: "Architectural and deployment specification of a cloud-native on-call alert system that automatically dials responsible engineers when CloudWatch Alarms trigger."
 pubDate: "2026-06-01"
-heroImage: ""
+heroImage: "../../../assets/hero_oncall_system.jpg"
 categories: ["AWS", "Amazon Connect", "Serverless"]
 ---
 

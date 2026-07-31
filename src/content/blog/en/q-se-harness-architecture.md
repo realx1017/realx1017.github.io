@@ -2,7 +2,7 @@
 title: "🦊 Technical Architecture and Operational Standards of Q-SE Harness"
 description: "Architectural specification, safety guardrails, and self-learning engine mechanics of Q-SE Harness, a specialized IaC agent harness for secure Terraform and OpenTofu resource management."
 pubDate: "2026-06-02"
-heroImage: ""
+heroImage: "../../../assets/hero_harness_arch.jpg"
 categories: ["Infrastructure", "Terraform", "Security"]
 ---
 

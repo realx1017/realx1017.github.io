@@ -2,7 +2,7 @@
 title: "🧠 LLM 기반 AI 에이전트 설계 핵심 패러다임"
 description: "AI 에이전트를 프로덕션 레벨에 도입하여 안전하고 효율적으로 자율화하기 위한 3대 핵심 엔지니어링 패러다임(프롬프트, 하네스, 루프 엔지니어링) 기술 분석"
 pubDate: "2026-06-01"
-heroImage: ""
+heroImage: "../../../assets/hero_ai_agent.jpg"
 categories: ["AI", "Agent", "Architecture"]
 ---
 

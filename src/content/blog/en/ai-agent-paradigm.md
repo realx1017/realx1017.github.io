@@ -2,7 +2,7 @@
 title: "🧠 Key Design Paradigms for LLM-Based AI Agents"
 description: "Technical analysis of the 3 core engineering paradigms (Prompt, Harness, and Loop Engineering) required to safely and efficiently deploy AI agents in production environments."
 pubDate: "2026-06-01"
-heroImage: ""
+heroImage: "../../../assets/hero_ai_agent.jpg"
 categories: ["AI", "Agent", "Architecture"]
 ---
 

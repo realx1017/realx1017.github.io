@@ -2,7 +2,7 @@
 title: "📞 Amazon Connect 기반의 On-Call 자동 전화 경보 시스템 구축 가이드"
 description: "CloudWatch Alarm 발생 시 담당자에게 자동으로 전화를 걸어 장애를 알리는 클라우드 네이티브 온콜(On-Call) 알림 시스템의 설계 및 구축 명세"
 pubDate: "2026-06-01"
-heroImage: ""
+heroImage: "../../../assets/hero_oncall_system.jpg"
 categories: ["AWS", "Amazon Connect", "Serverless"]
 ---
 

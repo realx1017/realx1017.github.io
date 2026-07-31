@@ -2,7 +2,7 @@
 title: "🤖 AWS Bedrock & Slack Interactivity 기반의 AI 장애 분석 시스템 구축기"
 description: "CloudWatch Alarm 발생 시 슬랙 내 버튼 클릭 한 번으로 모든 인프라 상태를 실시간 진단하고 원인을 분석하는 AI Ops 봇 설계 및 구축기"
 pubDate: "2026-07-01"
-heroImage: ""
+heroImage: "../../../assets/hero_slack_alarm.jpg"
 categories: ["AWS", "Generative AI", "Bedrock", "Slackbot"]
 ---
 
