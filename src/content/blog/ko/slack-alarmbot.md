@@ -139,7 +139,20 @@ SYSTEM_PROMPT = """당신은 정밀한 클라우드 인프라 장애 분석 전�
 
 ---
 
-## 4. 트러블슈팅 이력 및 해결 방법 (Troubleshooting)
+## 4. Lambda 및 아키텍처 보안 구성 (Security Architecture)
+
+장애 분석 봇은 Slack 외부 요청 수신 및 AWS 내부 리소스(로그, 메트릭, DB/ECS 상태) 접근 권한을 가지므로, 다층 보안(Defense in Depth) 원칙에 따라 다음과 같이 보안을 강화했습니다.
+
+| 보안 항목 | 구성 방식 | 적용 목적 / 효과 |
+| :--- | :--- | :--- |
+| **Function URL 인증** | Slack Signing Secret (HMAC-SHA256) + 5분 Replay 방지 | 외부 퍼블릭 Function URL로 들어오는 무단 HTTP 요청 및 위변조 요청 차단 |
+| **토큰 & 시크릿 관리** | AWS SSM Parameter Store (`SecureString`) | Slack Bot Token 등 민감 시크릿 정보의 평문 노출 방지 및 암호화 저장 |
+| **사용자 접근 제한** | `ALLOWED_USER_IDS` 환경 변수 (Whitelist) | 허가된 Slack 사용자(멤버 ID)만 분석 버튼 실행 허용하여 무단 인프라 조회 및 LLM 과금 방지 |
+| **최소 권한 IAM Policy** | 읽기 전용(Read-Only) 및 Bedrock 모델 지정 | 인프라 변경을 불가능하게 제한하고 `global.anthropic.claude-sonnet-4-6` 모델만 허용 |
+
+---
+
+## 5. 트러블슈팅 이력 및 해결 방법 (Troubleshooting)
 
 1. **Lambda Function URL 403 에러**
    - **원인**: 외부 슬랙 웹훅 요청을 수신해야 하나, 람다의 리소스 기반 정책(`lambda:InvokeFunction`)에 퍼블릭 허용 권한이 누락됨.
@@ -162,7 +175,7 @@ SYSTEM_PROMPT = """당신은 정밀한 클라우드 인프라 장애 분석 전�
 
 ---
 
-## 5. 운영 비용 분석 (Cost Optimization)
+## 6. 운영 비용 분석 (Cost Optimization)
 
 본 분석 봇은 상시 가동 서버가 없는 100% 서버리스 온디맨드 과금으로 설계되어 비용을 대폭 아꼈습니다.
 - **Lambda 비용**: 1회 분석 시 약 30~50초 실행, 메모리 256MB 할당 기준 ➡️ 약 **$0.0002 / 회**
@@ -171,7 +184,7 @@ SYSTEM_PROMPT = """당신은 정밀한 클라우드 인프라 장애 분석 전�
 
 ---
 
-## 6. 향후 로드맵 및 개선 방향
+## 7. 향후 로드맵 및 개선 방향
 
 1. **양방향 멘션 대화**: 스레드 댓글 하단에 `@Alarmbot`을 호출하여 "이 시간대 CPU 점유율도 같이 분석해줘" 와 같은 실시간 질의응답 및 추가 분석 지원.
 2. **Datadog APM Trace 연동**: 단순 AWS API 조회를 넘어, Datadog 호출 체인을 기반으로 한 마이크로서비스간의 병목 지점 추적.

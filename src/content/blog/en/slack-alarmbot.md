@@ -138,7 +138,20 @@ SYSTEM_PROMPT = """You are a precise cloud infrastructure failure analysis exper
 
 ---
 
-## 4. Troubleshooting History & Solutions
+## 4. Lambda and Security Architecture
+
+Since the Incident Analysis Bot receives external HTTP requests from Slack and accesses internal AWS resources (logs, metrics, DB/ECS status), security was strengthened according to Defense in Depth principles:
+
+| Security Domain | Implementation | Purpose / Benefit |
+| :--- | :--- | :--- |
+| **Function URL Auth** | Slack Signing Secret (HMAC-SHA256) + 5-min Replay Prevention | Prevents unauthorized HTTP requests and replay attacks via public Function URL |
+| **Secrets Management** | AWS SSM Parameter Store (`SecureString`) | Prevents plaintext exposure and securely encrypts sensitive tokens (e.g., Slack Bot Tokens) |
+| **User Access Control** | `ALLOWED_USER_IDS` Env Var (Whitelist) | Restricts analysis execution to authorized Slack users to avoid unauthorized inspection & LLM billing |
+| **Least-Privilege IAM Policy** | Read-Only Access & Model Specification | Restricts write/delete mutations on infrastructure and locks model access to `global.anthropic.claude-sonnet-4-6` |
+
+---
+
+## 5. Troubleshooting History & Solutions
 
 1. **Lambda Function URL 403 Error**
    - **Cause**: Missing public permissions in the Lambda resource-based policy (`lambda:InvokeFunction`) to receive incoming Slack webhooks.
@@ -161,7 +174,7 @@ SYSTEM_PROMPT = """You are a precise cloud infrastructure failure analysis exper
 
 ---
 
-## 5. Operational Cost Analysis (Cost Optimization)
+## 6. Operational Cost Analysis (Cost Optimization)
 
 By building a 100% serverless, on-demand infrastructure with no always-on servers, operating costs were dramatically minimized:
 - **Lambda Cost**: Approx 30-50s run duration with 256MB memory allocation ➡️ **~$0.0002 / run**
@@ -170,7 +183,7 @@ By building a 100% serverless, on-demand infrastructure with no always-on server
 
 ---
 
-## 6. Future Roadmap & Improvement Directions
+## 7. Future Roadmap & Improvement Directions
 
 1. **Two-Way Threaded Interactions**: Allow engineers to prompt the bot inside Slack threads (e.g., `@Alarmbot Analyze CPU metrics within this timeframe too`) for real-time interactive diagnostics.
 2. **Datadog APM Trace Integration**: Integrate trace links to inspect microservice bottleneck propagation.
