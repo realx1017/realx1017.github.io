@@ -143,12 +143,10 @@ SYSTEM_PROMPT = """당신은 정밀한 클라우드 인프라 장애 분석 전�
 
 장애 분석 봇은 Slack 외부 요청 수신 및 AWS 내부 리소스(로그, 메트릭, DB/ECS 상태) 접근 권한을 가지므로, 다층 보안(Defense in Depth) 원칙에 따라 다음과 같이 보안을 강화했습니다.
 
-| 보안 항목 | 구성 방식 | 적용 목적 / 효과 |
-| :--- | :--- | :--- |
-| **Function URL 인증** | Slack Signing Secret (HMAC-SHA256) + 5분 Replay 방지 | 외부 퍼블릭 Function URL로 들어오는 무단 HTTP 요청 및 위변조 요청 차단 |
-| **토큰 & 시크릿 관리** | AWS SSM Parameter Store (`SecureString`) | Slack Bot Token 등 민감 시크릿 정보의 평문 노출 방지 및 암호화 저장 |
-| **사용자 접근 제한** | `ALLOWED_USER_IDS` 환경 변수 (Whitelist) | 허가된 Slack 사용자(멤버 ID)만 분석 버튼 실행 허용하여 무단 인프라 조회 및 LLM 과금 방지 |
-| **최소 권한 IAM Policy** | 읽기 전용(Read-Only) 및 Bedrock 모델 지정 | 인프라 변경을 불가능하게 제한하고 `global.anthropic.claude-sonnet-4-6` 모델만 허용 |
+- **Function URL 인증**: Slack Signing Secret (HMAC-SHA256) 검증과 5분 Replay 방지 메커니즘을 적용하여 외부 퍼블릭 Function URL로 들어오는 무단 HTTP 요청 및 위변조 요청을 차단합니다.
+- **토큰 & 시크릿 관리**: Slack Bot Token 등 민감 시크릿 정보를 평문으로 노출하지 않고 AWS SSM Parameter Store (`SecureString`)로 암호화하여 관리합니다.
+- **사용자 접근 제한**: `ALLOWED_USER_IDS` 환경 변수를 기반으로 Whitelist를 구성하여 허가된 Slack 사용자(멤버 ID)만 분석 버튼을 실행할 수 있도록 하여 무단 인프라 조회 및 LLM 남용/과금을 방지합니다.
+- **최소 권한 IAM Policy**: 인프라 변경이 불가능하도록 읽기 전용(Read-Only) 권한으로 제한하고, LLM 호출 권한 역시 `global.anthropic.claude-sonnet-4-6` 모델 전용으로 한정했습니다.
 
 ---
 

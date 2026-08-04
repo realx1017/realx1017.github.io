@@ -142,12 +142,10 @@ SYSTEM_PROMPT = """You are a precise cloud infrastructure failure analysis exper
 
 Since the Incident Analysis Bot receives external HTTP requests from Slack and accesses internal AWS resources (logs, metrics, DB/ECS status), security was strengthened according to Defense in Depth principles:
 
-| Security Domain | Implementation | Purpose / Benefit |
-| :--- | :--- | :--- |
-| **Function URL Auth** | Slack Signing Secret (HMAC-SHA256) + 5-min Replay Prevention | Prevents unauthorized HTTP requests and replay attacks via public Function URL |
-| **Secrets Management** | AWS SSM Parameter Store (`SecureString`) | Prevents plaintext exposure and securely encrypts sensitive tokens (e.g., Slack Bot Tokens) |
-| **User Access Control** | `ALLOWED_USER_IDS` Env Var (Whitelist) | Restricts analysis execution to authorized Slack users to avoid unauthorized inspection & LLM billing |
-| **Least-Privilege IAM Policy** | Read-Only Access & Model Specification | Restricts write/delete mutations on infrastructure and locks model access to `global.anthropic.claude-sonnet-4-6` |
+- **Function URL Authentication**: Blocks unauthorized HTTP requests and replay attacks via public Function URLs by enforcing Slack Signing Secret (HMAC-SHA256) validation and a 5-minute replay prevention window.
+- **Secrets Management**: Protects sensitive tokens (e.g., Slack Bot Tokens) from plaintext exposure by encrypting them using AWS SSM Parameter Store (`SecureString`).
+- **User Access Control**: Configures a whitelist via the `ALLOWED_USER_IDS` environment variable to restrict analysis execution to authorized Slack user IDs, preventing unauthorized infrastructure inspection and LLM billing abuse.
+- **Least-Privilege IAM Policy**: Denies infrastructure modification permissions by enforcing Read-Only access and restricts LLM model invocation specifically to `global.anthropic.claude-sonnet-4-6`.
 
 ---
 
