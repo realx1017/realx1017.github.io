@@ -2,7 +2,7 @@
 title: "📊 Kiro Dashboard Analysis: Visibility & Real-Time Monitoring for Kiro CLI"
 description: "Architectural overview of kiro-dashboard, a zero-dependency web monitoring dashboard for tracking Kiro CLI agents, skills, and MCP servers."
 pubDate: "2026-08-05"
-heroImage: "../../../assets/blog-placeholder-1.jpg"
+heroImage: "../../../assets/kiro_dashboard_preview.png"
 categories: ["AI", "Agent", "Monitoring"]
 ---
 
@@ -39,3 +39,5 @@ graph TD
 1. **Lightweight HTTP Server**: Uses Node.js `http.createServer()` for fast routing and API serving.
 2. **Dynamic State Parsing**: Reads configuration and session logs directly from the local filesystem.
 3. **Vanilla UI**: Renders instantly from `/public` without heavy bundlers or build steps.
+
+![Kiro Dashboard Preview](../../../assets/kiro_dashboard_preview.png)

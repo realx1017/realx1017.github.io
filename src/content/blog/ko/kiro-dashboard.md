@@ -2,7 +2,7 @@
 title: "📊 Kiro Dashboard 분석: Kiro CLI 에이전트·스킬·MCP 가시성 확보 및 모니터링 체계"
 description: "Kiro CLI 에이전트, 스킬, MCP 서버의 상태 및 실행 로그를 실시간으로 시각화하는 kiro-dashboard의 architecture와 Zero-Dependency 구현 분석"
 pubDate: "2026-08-05"
-heroImage: "../../../assets/blog-placeholder-1.jpg"
+heroImage: "../../../assets/kiro_dashboard_preview.png"
 categories: ["AI", "Agent", "Monitoring"]
 ---
 
@@ -47,5 +47,7 @@ graph TD
 - **종합 현황 대시보드 요약 카드**: 현재 활성화된 에이전트 수, 로딩된 스킬 수, MCP 연결 수 한눈에 확인
 - **에이전트 상세 모달**: 개별 서브에이전트의 상세 프롬프트 및 할당 권한 점검
 - **로그 탐색기**: 에이전트가 실행한 커맨드와 발생한 오류 트레이스를 직관적으로 확인
+
+![Kiro Dashboard Preview](../../../assets/kiro_dashboard_preview.png)
 
 `kiro-dashboard`를 활용하면 백그라운드에서 동작하는 AI 에이전트의 작업 과정을 투명하게 관찰할 수 있어, 의도치 않은 동작이나 리소스 낭비를 효과적으로 제어할 수 있습니다.
