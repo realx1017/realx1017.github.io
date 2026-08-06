@@ -1,25 +1,30 @@
 ---
-title: "⚔️ Kiro Debate Update (2026-08-06): Multi-Agent Persona & Feature Improvements"
-description: "Detailed analysis of the August 6, 2026 kiro-debate update: Collaborative debate personas, output/token optimizations, incremental judge summaries, and UI/bug fixes."
+title: "⚔️ Deep Dive into Kiro Debate (2026-08-06): Multi-Agent Personas & Architecture"
+description: "Comprehensive technical analysis of the 2026-08-06 kiro-debate update: Senior expert personas, collaborative style, token optimizations, incremental summaries, and bug fixes."
 pubDate: "2026-08-06"
 heroImage: "../../../assets/blog-placeholder-2.jpg"
-categories: ["AI", "Agent", "Bedrock"]
+categories: ["AI", "Agent", "Architecture"]
 ---
 
-Instead of relying on a single AI model for complex technical decisions, **kiro-debate (AI Debate Arena)** enables two AI agents with distinct perspectives to cross-verify arguments.
+Before making major architecture or engineering decisions, relying on **two AI agents cross-verifying arguments** offers far deeper insights than a single LLM output. 
 
-This post analyzes the **August 6, 2026 update**, focusing on persona improvements, token limit optimizations, incremental judge summaries, and UI bug fixes.
+This article provides a deep dive into the **2026-08-06 major update** for **kiro-debate (AI Debate Arena)**, detailing persona improvements, token limit optimizations, incremental summaries, and critical bug fixes.
 
 ---
 
-## 1. Persona & Prompt Enhancements
+## 1. Background & Motivation
 
-The latest release focuses on finding **optimal solutions collaboratively** rather than competitive arguing.
+Version 1.0 of the Debate Arena suffered from three major drawbacks:
 
-### Senior Expert Personas & Collaborative Style
-- **Senior Expert Persona**: Agents bring 10+ years of domain experience, grounding arguments in empirical data, failure cases, and trade-offs.
-- **Collaborative Progression**: Agents acknowledge valid points from the opponent before presenting counterarguments or compromise solutions.
-- **Fact-Checking Guardrails**: If input data contradicts model knowledge, agents explicitly flag it (`⚠️ Fact check required:`).
+1. **Adversarial Noise**: Agents focused purely on refuting each other rather than deriving actionable engineering solutions.
+2. **Response Truncation**: Arbitrary token limits caused truncated sentences mid-debate.
+3. **Role Swapping & Repetition**: Adding user interventions blurred agent roles and led to repetitive arguments.
+
+To solve this, we introduced **10+ Year Senior Expert Personas**, a **Collaborative Debate Style**, and **Incremental Judge Summaries**.
+
+---
+
+## 2. Detailed Changelog (2026-08-06)
 
 ```mermaid
 graph TD
@@ -31,42 +36,58 @@ graph TD
     end
 ```
 
+### 🎯 Core Upgrades
+
+| Category | Version 1.0 | 2026-08-06 Update | Impact |
+| :--- | :--- | :--- | :--- |
+| **LLM Engine** | Claude Haiku 4.5 | **Sonnet 4.6** (Bedrock) / **Nemotron 3 Super 120B** (NVIDIA) | Superior reasoning & fact-checking accuracy |
+| **Output Limit** | 500 characters | **400 characters max** (2-3 claims, 1-2 sentences each) | Eliminates verbose introductions |
+| **Max Tokens** | 1,500 static | **1,200 (Debater) / 2,000 (Judge)** dynamic | Completely prevents response truncation |
+| **Repetition Guard** | Accumulates all logs | Summary injection + **focus on new scope only** | Prevents repetitive turns on user intervention |
+| **Judge Summary** | Full static summary | **Summarizes only newly added points** | Keeps final recommendations concise |
+| **UI UX** | Fixed layout | **LLM Badge**, **Setup Collapse**, **Sidebar Toggle (`◀`)**, **Smart Scroll** | Maximizes viewport space and reading comfort |
+
 ---
 
-## 2. August 6, 2026 Detailed Changelog
+## 3. Bug Fixes & Troubleshooting
 
-### Feature Updates
-| Feature | Update Description |
-| :--- | :--- |
-| **LLM Model** | Haiku 4.5 → **Sonnet 4.6** (Bedrock) / Nemotron 3 Super 120B |
-| **Output Length** | 500 chars → 800 chars → **400 chars max** (2-3 concise claims) |
-| **Max Tokens** | **1,200 (Debater) / 2,000 (Judge)** |
-| **Repetition Guard** | Injects previous context into system prompt; explicitly bans repetition |
-| **Context Ingestion** | Injected into both system and first user prompts; bans generic answers |
-| **Incremental Judge** | Summarizes **only newly added points** after user intervention |
-| **UI Enhancements** | LLM model badge in header, setup collapse, sidebar toggle (`◀`), smart auto-scroll |
+We resolved 5 critical backend and UX bugs in this release:
 
-### Bug Fixes
-| Issue | Root Cause | Fix |
+| Issue | Root Cause | Resolution |
 | :--- | :--- | :--- |
-| **Start button unresponsive** | Leftover `currentDebate` skipped new debate logic | Always trigger new debate if no `userIntervention` |
-| **Role swapping on resume** | Missing explicit role definition in intervention prompt | Added "You are in '${role}' position" reminder |
-| **Repetition on resume** | No previous context in system prompt | Injected summary & instructed to answer new scope only |
+| **Start button unresponsive** | Leftover `currentDebate` skipped new debate logic | Always instantiate a new debate if no `userIntervention` |
+| **Role swapping on resume** | Intervention prompt omitted explicit role reminders | Injected `"You are in '${role}' position"` at prompt head |
+| **Repetition on resume** | System prompt lacked previous debate context | Injected summary & instructed to answer new scope only |
 | **Context not cleared** | `newDebate()` omitted context textarea reset | Added `document.getElementById('context').value = ''` |
+| **Generic responses** | Context instruction was too weak | Injected context into both System & User prompts |
 
 ---
 
-## 3. Final Debater Prompt Rules
+## 4. Final Debater Prompt Architecture
 
 ```
+You are a debater representing the '${roleA}' position.
+
+[Persona]
+- Senior expert with 10+ years of hands-on experience
+- Ground arguments in empirical data, failure cases, and trade-offs
+- Acknowledge valid points from the opponent with a mature attitude
+
+[Debate Style: Collaborative]
+- The goal is not "winning", but "finding the optimal solution together"
+- Acknowledge valid opponent claims before presenting counter-perspectives
+- Actively propose compromise solutions
+
+[Current Context — Mandatory Prerequisite]:
+${context}
+
 Rules:
 - Do not repeat previously stated arguments.
-- If user input is provided, focus exclusively on the new scope.
-- Be concise: 2-3 key claims, 1-2 sentences each. No verbose intros or unnecessary examples.
-- Acknowledge valid points from the opponent in a single line before counter-arguing.
-- Explicitly cite specific conditions (headcount, budget, timeline) from 'Current Context'. Avoid generic statements.
-- If provided info contradicts your knowledge, flag it with "⚠️ Fact check required:" before proceeding.
-- Response in Korean, under 400 characters.
+- Focus exclusively on new points raised by user interventions.
+- Keep responses concise (under 400 chars, 2-3 claims maximum).
+- Explicitly cite specific conditions from 'Current Context'. Avoid generic statements.
+- Flag contradictions with "⚠️ Fact check required:".
+- Response in Korean.
 ```
 
-Through these prompt personas and UI/bug fixes, `kiro-debate` delivers highly efficient, data-backed technical decision support.
+Through these architectural updates, `kiro-debate` serves as a highly reliable autonomous debate platform for pre-meeting technical evaluations.

@@ -99,3 +99,24 @@
 .prose hr {
   @apply border-slate-800/80 my-10;
 }
+
+/* Markdown Table CSS Fix */
+.prose table {
+  @apply w-full text-left border-collapse my-6 rounded-xl overflow-hidden border border-slate-800 bg-slate-900/50 shadow-lg;
+}
+
+.prose th {
+  @apply bg-slate-800/80 text-white font-semibold px-4 py-3 border-b border-slate-700 text-sm md:text-base;
+}
+
+.prose td {
+  @apply px-4 py-3 border-b border-slate-800/60 text-slate-300 text-sm md:text-base align-top;
+}
+
+.prose tr:nth-child(even) {
+  @apply bg-slate-800/20;
+}
+
+.prose tr:hover {
+  @apply bg-slate-800/40 transition-colors;
+}
