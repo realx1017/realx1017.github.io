@@ -1,66 +1,65 @@
 ---
-title: "⚔️ Kiro Debate Analysis: Multi-Agent Real-Time Debate Arena with AWS Bedrock"
-description: "Exploring kiro-debate, an AI Debate Arena that orchestrates multi-agent discussions and cross-verification using AWS Bedrock APIs."
-pubDate: "2026-08-05"
+title: "⚔️ Kiro Debate Enhancement: Multi-Agent Personas & RAG Architecture"
+description: "Analysis of the 2026-08-06 kiro-debate update: Collaborative debate personas, token/length optimizations, incremental judge summaries, and RAG pipeline architecture."
+pubDate: "2026-08-06"
 heroImage: "../../../assets/blog-placeholder-2.jpg"
-categories: ["AI", "Agent", "Bedrock"]
+categories: ["AI", "Agent", "Bedrock", "RAG"]
 ---
 
-When making complex technical decisions or evaluating infrastructure architectures, having **two AI agents cross-verify and debate** opposing viewpoints provides deeper insights than relying on a single AI response.
+Instead of relying on a single AI model for complex technical decisions, **kiro-debate (AI Debate Arena)** enables two AI agents with distinct perspectives to cross-verify arguments. 
 
-This post analyzes **kiro-debate (AI Debate Arena)**, a multi-agent debate platform powered by AWS Bedrock.
-
----
-
-## 1. Key Objectives & Features
-
-`kiro-debate` runs an automated debate loop where two AI agents exchange arguments, rebuttals, and summaries.
-
-- **AWS Bedrock Integration**: Leverages `@aws-sdk/client-bedrock-runtime` for multi-perspective model inference.
-- **Multi-Agent Interaction**: Drives an interactive loop where Agent A and Agent B critique each other's reasoning.
-- **Session Data Persistence**: Saves round-by-round debate transcripts to JSON (`data/*.json`) for archival and review.
+This post details the **2026-08-06 updates**, including collaborative personas, token limit optimizations, incremental judge summaries, and the RAG pipeline design.
 
 ---
 
-## 2. Debate Arena Loop Architecture
+## 1. 2026-08-06 Prompt & Persona Enhancements
+
+The latest release focuses on finding **optimal solutions collaboratively** rather than competitive arguing.
+
+### Senior Expert Personas & Collaborative Style
+- **Senior Expert Persona**: Agents bring 10+ years of domain experience, grounding arguments in empirical data, failure cases, and trade-offs.
+- **Collaborative Progression**: Agents acknowledge valid points from the opponent before presenting counterarguments or compromise solutions.
+- **Fact-Checking Guardrails**: If input data contradicts model knowledge, agents explicitly flag it (`⚠️ Fact check required:`).
 
 ```mermaid
 graph TD
-    subgraph AI Debate Arena Architecture
-        Server[server.js - Debate Controller] -->|Request Argument| AgentA[Agent A - Proponent]
-        AgentA -->|Bedrock API Call| Bedrock[AWS Bedrock Runtime]
-        Bedrock -->|Argument Result| Server
-        Server -->|Pass Context & Request Rebuttal| AgentB[Agent B - Opponent]
-        AgentB -->|Bedrock API Call| Bedrock
-        Bedrock -->|Rebuttal Result| Server
-        Server -->|Persist Log| JSONData[data/msf*.json]
-        Server -->|Stream UI Updates| WebUI[Arena Web UI]
+    subgraph Collaborative Debate Flow
+        AgentA[Agent A - Senior Field / Data Perspective] -->|Acknowledge & Counter| AgentB[Agent B - Analytical / Risk Perspective]
+        AgentB -->|Propose Compromise & Rebut| AgentA
+        AgentA & AgentB -->|Focus on New Points| User[User Intervention]
+        User -->|No Repetition & New Scope| Judge[Neutral Judge - Incremental Summary]
     end
 ```
 
 ---
 
-## 3. Session Data Persistence (`data/*.json`)
+## 2. Key Optimizations & Features
 
-Every session is stored as a structured JSON file:
+| Metric | Version 1.0 | 2026-08-06 Update | Impact |
+| :--- | :--- | :--- | :--- |
+| **Base LLM** | Haiku 4.5 | **Sonnet 4.6** (Bedrock) / Nemotron (NVIDIA) | Improved reasoning & response quality |
+| **Output Length** | 500 characters | **400 characters max** (2-3 concise claims) | Eliminates verbose intros & repetition |
+| **Max Tokens** | 1,500 tokens | **1,200 (Debater) / 2,000 (Judge)** | Prevents token truncation |
+| **Judge Summary** | Single static summary | **Incremental summary (new points only)** | Streamlines multi-turn user interventions |
 
-```json
-{
-  "sessionId": "msfpiw7qqgh4",
-  "topic": "OpenTofu vs CloudFormation for IaC Adoption",
-  "rounds": [
-    {
-      "round": 1,
-      "speaker": "Agent A (OpenTofu)",
-      "content": "Multi-cloud flexibility and an open community ecosystem are key advantages."
-    },
-    {
-      "round": 1,
-      "speaker": "Agent B (CloudFormation)",
-      "content": "Native AWS integration with zero third-party state management overhead is superior."
-    }
-  ]
-}
+---
+
+## 3. On-Demand RAG Pipeline Architecture
+
+An on-demand RAG pipeline has been designed to search, embed, and inject relevant news articles into debate context dynamically:
+
+```
+Debate Topic Input ("Why adopt Redis?")
+    ↓
+[1] Instant Search via Google News RSS (No API keys required)
+    ↓
+[2] Fetch & parse 5-10 articles
+    ↓
+[3] Embed via multilingual-e5-large (Local 560MB model)
+    ↓
+[4] Store in local ChromaDB & retrieve Top 5 similar documents
+    ↓
+[5] Inject context into system prompt automatically
 ```
 
-These recorded debates serve as reliable reference data for architecture reviews and technical evaluations.
+By combining collaborative personas with on-demand RAG, `kiro-debate` delivers highly objective, data-backed technical decision support.

@@ -1,66 +1,68 @@
 ---
-title: "⚔️ Kiro Debate 분석: AWS Bedrock 기반 멀티 에이전트 실시간 토론 아레나"
-description: "두 AI 에이전트 간의 실시간 토론을 구동하는 kiro-debate의 구조, AWS Bedrock API 연동 기법 및 토론 데이터 세션 관리 분석"
-pubDate: "2026-08-05"
+title: "⚔️ Kiro Debate 고도화 분석: 멀티 에이전트 프롬프트 페르소나 및 RAG 설계"
+description: "kiro-debate 2026-08-06 최신 업데이트 분석: 협력적 토론 페르소나 도입, 글자/토큰 최적화, 이전 논의 요약 심판 정리 및 RAG 파이프라인 아키텍처"
+pubDate: "2026-08-06"
 heroImage: "../../../assets/blog-placeholder-2.jpg"
-categories: ["AI", "Agent", "Bedrock"]
+categories: ["AI", "Agent", "Bedrock", "RAG"]
 ---
 
-복잡한 기술 아키텍처 선택이나 인프라 설계 의사결정을 내릴 때, 단일 AI 모델의 답변에 의존하는 대신 서로 다른 패러다임과 입장을 가진 **두 AI 에이전트가 교차 검증(Cross-Verification)**하며 토론을 벌이는 접근 방식이 매우 효과적입니다.
-
-본 포스트에서는 AWS Bedrock 기반 멀티 에이전트 토론 시스템인 **kiro-debate (AI Debate Arena)**의 아키텍처 및 세션 관리 구조를 분석합니다.
-
----
-
-## 1. kiro-debate 핵심 목적 및 특징
-
-`kiro-debate`는 두 개의 AI 에이전트가 주제에 따라 입론(Argument), 반론(Rebuttal), 최종 발언(Summary)을 교대로 주고받으며 논리를 다듬는 **AI Debate Arena** 플랫폼입니다.
-
-- **AWS Bedrock Runtime 연동**: Bedrock SDK(`@aws-sdk/client-bedrock-runtime`)를 통해 Claude 및 Llama 모델 기반 추론 수행
-- **멀티 에이전트 인터랙션**: 에이전트 A와 B가 서로의 이치/주장을 인풋 받아 실시간으로 피드백을 주고받는 토론 루프 구동
-- **세션 데이터 보존**: 토론 데이터(JSON)를 파싱 및 영구 저장하여 인프라/기술 의사결정의 검토 근거로 활용
+복잡한 기술 아키텍처 선택이나 인프라 설계 의사결정을 내릴 때, 단일 AI 모델의 답변에 의존하는 대신 서로 다른 패러다임과 입장을 가진 **두 AI 에이전트가 교차 검증(Cross-Verification)**하며 토론을 벌이는 **kiro-debate (AI Debate Arena)**의 최신 업데이트 및 RAG 파이프라인 아키텍처를 분석합니다.
 
 ---
 
-## 2. 토론 루프 아키텍처 (Debate Arena Loop)
+## 1. 2026-08-06 프롬프트 및 토론 페르소나 개선
+
+최근 업데이트에서는 소모적인 논쟁 대신 **최선의 의사결정을 도출**하기 위한 페르소나 및 프롬프트 구조 개선이 이뤄졌습니다.
+
+### 토론자 페르소나 & 협력적 토론 스타일
+- **시니어 전문가 페르소나**: 10년 이상 실무 경험을 바탕으로 이론보다 현장 경험과 실패 사례, 데이터 근거 제시
+- **협력적 토론 전개**: 상대방 주장에서 타당한 부분은 먼저 인정(한 줄 요약) 후 "~는 맞지만, ~관점도 고려하면" 방식으로 보완점 및 절충안 제시
+- **팩트체크 강화**: 모델 지식과 전달받은 정보가 다를 경우 `⚠️ 사실 확인 필요:` 형태로 지적하여 논의 전개
 
 ```mermaid
 graph TD
-    subgraph AI Debate Arena Architecture
-        Server[server.js - Debate Controller] -->|Request Argument| AgentA[Agent A - 찬성/논증]
-        AgentA -->|Bedrock API Call| Bedrock[AWS Bedrock Runtime]
-        Bedrock -->|Argument Result| Server
-        Server -->|Pass Context & Request Rebuttal| AgentB[Agent B - 반론/비판]
-        AgentB -->|Bedrock API Call| Bedrock
-        Bedrock -->|Rebuttal Result| Server
-        Server -->|Persist Log| JSONData[data/msf*.json]
-        Server -->|Stream UI Updates| WebUI[Arena Web UI]
+    subgraph Collaborative Debate Flow
+        AgentA[Agent A - 시니어 현장/데이터 파] -->|타당성 인정 & 반론| AgentB[Agent B - 분석적 리스크/사례 파]
+        AgentB -->|절충안 제안 & 재반박| AgentA
+        AgentA & AgentB -->|새로운 논점 중심| User[사용자 개입/방향 제시]
+        User -->|이전 반복 금지 & 새 논점| Judge[중립 심판 - 추가 토론 반영]
     end
 ```
 
 ---
 
-## 3. 세션 영속화 및 데이터 구조 (`data/*.json`)
+## 2. 주요 기능 및 성능 최적화
 
-`kiro-debate`는 진행된 모든 토론 세션을 `data/` 디렉토리에 고유 식별자(ID)와 함께 저장합니다.
+| 항목 | 기존 (v1.0) | 2026-08-06 업데이트 | 개선 효과 |
+| :--- | :--- | :--- | :--- |
+| **기본 모델** | Haiku 4.5 | **Sonnet 4.6** (AWS Bedrock) / Nemotron (NVIDIA) | 답변 품질 및 추론 능력 향상 |
+| **글자 수 제한** | 500자 제한 | **400자 이내** (핵심 2~3개 주장, 각 1~2문장) | 장황한 서론 및 중복 답변 배제 |
+| **Max Tokens** | 1,500 토큰 | **토론자 1,200 / 심판 2,000** 토렌 | 답변 짤림 방지 및 상세 요약 |
+| **심판 정리** | 단일 회차 정리 | **이전 요약 이후 추가 토론 부분만 축약 정리** | 반복 정리 배제 및 토론 이어서 하기 원활화 |
 
-```json
-{
-  "sessionId": "msfpiw7qqgh4",
-  "topic": "IaC 구현 시 OpenTofu vs CloudFormation 도입 비교",
-  "rounds": [
-    {
-      "round": 1,
-      "speaker": "Agent A (OpenTofu)",
-      "content": "멀티 클라우드 유연성과 풍부한 생태계 커뮤니티가 강점입니다."
-    },
-    {
-      "round": 1,
-      "speaker": "Agent B (CloudFormation)",
-      "content": "AWS 네이티브 통합과 서드파티 관리 부담 최소화가 더 우수합니다."
-    }
-  ]
-}
+---
+
+## 3. RAG (Retrieval-Augmented Generation) 파이프라인 설계
+
+토론 시작 전 주제 관련 최신 뉴스/기술 아티클을 **즉석 검색 → 벡터 임베딩 → 배경 주입**하는 RAG 구조가 추가 설계되었습니다.
+
+```
+토론 주제 입력 ("Redis 도입 논의")
+    ↓
+[1] Google News RSS 즉석 검색 (API 키 불필요, 무료)
+    ↓
+[2] 기사 5~10개 수집 및 파싱
+    ↓
+[3] multilingual-e5-large (로컬 560MB 임베딩 모델) 벡터 변환
+    ↓
+[4] ChromaDB 벡터 저장소 저장 및 유사도 상위 5개 추출
+    ↓
+[5] 토론 시스템 프롬프트에 [참고 자료] 배경 자동 주입
 ```
 
-이와 같이 교차 토론된 결과물은 향후 기술 로드맵 설정 및 시스템 리스크 검토 시 높은 신뢰도의 분석 자료로 활용할 수 있습니다.
+### 왜 사전 수집이 아닌 즉석 검색인가?
+1. **모든 주제 대응 가능**: 회의 안건에 따라 미리 키워드를 등록할 필요가 없음
+2. **최신성 보장**: 6시간 cron 수집 대비 실시간 최신 정보 반영
+3. **비용 Zero**: Google RSS + 로컬 임베딩(`multilingual-e5-large`) + 로컬 ChromaDB 조합으로 추가 API 비용 없음
+
+`kiro-debate`는 이러한 프롬프트 페르소나 및 RAG 구조를 결합함으로써, 인프라 및 소프트웨어 기술 의사결정에서 더욱 객관적이고 고품질의 종합 보고서를 제공합니다.
