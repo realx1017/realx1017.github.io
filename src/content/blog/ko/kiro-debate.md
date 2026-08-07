@@ -25,6 +25,8 @@ categories: ["AI", "Agent", "Architecture", "RAG", "ChromaDB"]
 
 ## 2. 상세 기능 및 아키텍처 개편 내역
 
+![Kiro Debate UI 스크린샷](../../../assets/kiro_debate_screen.png)
+
 ```mermaid
 graph TD
     subgraph Multi-Agent RAG Debate Pipeline
