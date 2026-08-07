@@ -1,95 +1,107 @@
 ---
-title: "⚔️ Kiro Debate 2026-08-06 심층 분석: 멀티 에이전트 프롬프트 페르소나 및 아키텍처 개편"
-description: "AI 토론 아레나 kiro-debate의 2026-08-06 대규모 업데이트 상세 분석: 시니어 페르소나 도입, 협력적 토론 구조, 토큰/길이 최적화, 심판 축약 정리 및 UI 버그 해결"
-pubDate: "2026-08-06"
+title: "⚔️ Kiro Debate 2026-08-07 심층 분석: 멀티 LLM 스트리밍·다자간 토론 및 ChromaDB 로컬 RAG 파이프라인 구축"
+description: "AI 토론 아레나 kiro-debate의 2026-08-07 대규모 업데이트 상세 분석: 멀티 프로바이더(NVIDIA NIM, AWS Bedrock, OpenRouter) real-time 스트리밍, 2~5인 다자간 토론, 의사결정 비교 보고서, 그리고 ChromaDB + HuggingFace 로컬 RAG 파이프라인 트러블슈팅"
+pubDate: "2026-08-07"
 heroImage: "../../../assets/blog-placeholder-2.jpg"
-categories: ["AI", "Agent", "Architecture"]
+categories: ["AI", "Agent", "Architecture", "RAG", "ChromaDB"]
 ---
 
-기술 의사결정 회의 전, 단일 LLM의 답변에 의존하는 대신 서로 다른 관점을 가진 **두 AI 에이전트가 교차 검증(Cross-Verification)**하며 대립·협력하는 **kiro-debate (AI Debate Arena)**의 2026-08-06 대규모 개편 및 프롬프트 아키텍처를 상세히 분석합니다.
+기술 의사결정 회의 전, 단일 LLM의 답변에 의존하는 대신 서로 다른 관점을 가진 **다자간 AI 에이전트가 교차 검증(Cross-Verification)**하며 대립·협력하는 **kiro-debate (AI Debate Arena)**의 2026-08-07 대규모 개편 및 로컬 RAG 파이프라인 아키텍처를 상세히 분석합니다.
 
 ---
 
 ## 1. 개편 배경 및 동기
 
-기존 토론 아레나 버전 1.0에서는 다음과 같은 한계점이 존재했습니다:
+기존 토론 아레나 버전에서는 다음과 같은 한계점이 존재했습니다:
 
-1. **소모적 대립**: 에이전트들이 상대방 주장을 무조건 반박하는 데 집중하여 회의 전 실용적인 결론을 얻기 어려움.
-2. **답변 짤림 및 환각**: 글자 수 제한이 모호하거나 maxTokens 한계로 인해 문장이 도중에 끊김.
-3. **토론 이어하기 시 입장 뒤바뀜 및 반복**: 사용자 개입(Intervention) 시 에이전트 A와 B의 역할 구분이 희미해지거나 이전 논의를 되풀이함.
+1. **단일 프로바이더 고정**: 특정 클라우드 LLM 모델에 의존하여 최신 120B/70B 모델이나 타 프로바이더 모델 호환성 부재.
+2. **2인 토론의 한계**: 찬성/반대 2인 구도로는 기획/개발/보안/운영 등 다각도 실무 이해관계자(Multi-party)의 논의 수용 불가.
+3. **실시간성 부족**: 응답 완결까지 대기 시간이 길어 대화 흐름 몰입감 저하 (SSE 실시간 토큰 스트리밍 필요).
+4. **최신 팩트 기반 검증 부재 (RAG 필수의성)**: LLM의 과거 학습 데이터에만 의존하여 최신 뉴스/기술 트렌드 반영 불가 및 환각 현상 발생.
 
-이를 해결하기 위해 **10년차 시니어 전문가 페르소나**, **협력적 토론 스타일**, 그리고 **이전 정리 기반 축약 심판 정리** 시스템이 구축되었습니다.
+이를 해결하기 위해 **멀티 LLM 스트리밍 엔진**, **2~5인 다자간 토론**, **의사결정 비교 보고서**, 그리고 **ChromaDB + HuggingFace 로컬 RAG 파이프라인**이 구축되었습니다.
 
 ---
 
-## 2. 2026-08-06 상세 기능 개편 내역
+## 2. 2026-08-07 상세 기능 및 아키텍처 개편 내역
 
 ```mermaid
 graph TD
-    subgraph Collaborative Debate Flow
-        AgentA[Agent A - 시니어 현장/데이터 파] -->|타당성 인정 & 반론| AgentB[Agent B - 분석적 리스크/사례 파]
-        AgentB -->|절충안 제안 & 재반박| AgentA
-        AgentA & AgentB -->|새로운 논점 중심| User[사용자 개입/방향 제시]
-        User -->|이전 반복 금지 & 새 논점| Judge[중립 심판 - 추가 토론 반영]
+    subgraph Multi-Agent RAG Debate Pipeline
+        User[사용자 주제 입력] --> RAG[로컬 RAG 파이프라인]
+        RAG -->|1. 뉴스 RSS 수집| RSS[Google News RSS]
+        RAG -->|2. 로컬 1024-d 임베딩| VectorEngine[Local Hash / E5 Embedder]
+        RAG -->|3. 백그라운드 벡터 저장 & 검색| ChromaDB[(ChromaDB Vector Store)]
+        ChromaDB -->|4. 상위 5개 팩트 주입| Prompt[System Prompt + Context]
+        
+        Prompt --> Engine[Multi-Provider LLM Engine]
+        Engine -->|NVIDIA NIM| Nemotron[Nemotron 3 Super 120B / Llama 3.3 70B]
+        Engine -->|AWS Bedrock| Bedrock[Claude 3.5 Sonnet / Nova Pro]
+        Engine -->|OpenRouter| OpenRouter[Claude 3.5 Sonnet / GPT-4o]
+        
+        Engine -->|SSE Stream| UI[Real-time SSE Stream UI]
+        UI --> Compare[회의 후 실제 결론 비교 & PDF/MD Export]
     end
 ```
 
 ### 🎯 주요 기능 개선
 
-| 구분 | 변경 전 (v1.0) | 2026-08-06 개편 후 | 개편 효과 |
+| 구분 | 변경 전 | 2026-08-07 개편 후 | 개편 효과 |
 | :--- | :--- | :--- | :--- |
-| **추론 모델** | Claude Haiku 4.5 | **Claude Sonnet 4.6** (Bedrock) / **Nemotron 3 Super 120B** (NVIDIA) | 논리 추론 능력 및 팩트체크 정확도 대폭 향상 |
-| **답변 길이** | 500자 제한 | **400자 이내** (핵심 2~3개 주장, 각 1~2문장) | 장황한 서론 제거 및 핵심 요점 집중 |
-| **Max Tokens** | 1,500 토큰 단일 | **토론자 1,200 / 심판 2,000** 동적 지정 | 토론 답변 짤림 완벽 방지 |
-| **반복 방지** | 이전 내용 계속 누적 | 이전 논의 요약 주입 + **새 논점에만 집중** 명시 | 사용자 의견 반영 시 중복 답변 배제 |
-| **심판 정리** | 단일 전수 정리 | **이전 정리 이후 추가 토론 부분만 축약 정리** | 토론 이어하기 후에도 간결한 권고안 유지 |
-| **UI UX** | 고정 레이아웃 | **헤더 모델 뱃지**, **설정 접기**, **사이드바 접기(`◀`)**, **스마트 스크롤** | 토론 몰입감 향상 및 넓은 뷰포트 제공 |
+| **LLM 프로바이더** | AWS Bedrock 단일 | **NVIDIA NIM** (Nemotron 3 Super 120B, Llama 3.3 70B) / **AWS Bedrock** / **OpenRouter** 지원 | 최신 120B급 오픈소스 모델 및 멀티 프로바이더 자유 유연 선택 |
+| **토론 인원** | 2인 (찬성/반대) 고정 | **2~5인 다자간 토론** (역할/페르소나 동적 생성) | 기획/개발/보안/운영 등 멀티 라이벌 페르소나 교차 토론 |
+| **응답 방식** | 폴링 / 배치 완료 출력 | **Server-Sent Events (SSE) 실시간 글자 스트리밍** | 체감 대기시간 소멸 및 실시간 타이핑 UI 구현 |
+| **RAG 엔진** | 미지원 | **Google News RSS + HuggingFace 로컬 임베딩 + ChromaDB Vector Store** | 최신 팩트 데이터 기반 논리 보강 및 환각 최소화 |
+| **결과 비교 및 내보내기** | 화면 캡처 | **회의 후 실제 결론 비교 분석 API** & **Markdown/PDF 내보내기** | 실제 조직 의사결정과 AI 토론 결과의 정밀 비교 리포트 제공 |
 
 ---
 
-## 3. 핵심 버그 수정 (Troubleshooting)
+## 3. ChromaDB & 로컬 RAG 파이프라인 트러블슈팅 (Troubleshooting)
 
-이번 업데이트에서는 실제 토론 진행 과정에서 발견된 핵심 UX 및 백엔드 버그 5종을 완수했습니다.
+`local-rag` 파이프라인 구축 및 ChromaDB 서버 연동 과정에서 발생한 핵심 시스템/DB 문제 5종의 해결 내역입니다.
 
-| 발생 이슈 | 원인 분석 | 해결 방안 |
-| :--- | :--- | :--- |
-| **기존 토론 클릭 후 '시작' 안 됨** | `currentDebate` 객체가 남아있어 새 토론 생성 조건문을 타지 않음 | `userIntervention`이 없는 경우 항상 새 토론 객체를 생성하도록 백엔드 로직 변경 |
-| **의견 추가 시 A/B 역할 뒤바뀜** | 재개 프롬프트에 역할 명시 없이 누적 대화 내역만 전달됨 | 각 에이전트 프롬프트 상단에 `"당신은 '${role}' 입장입니다"` 명시적 리마인드 추가 |
-| **의견 추가 시 기존 내용 반복** | 시스템 프롬프트에 이전 논의 맥락 정보 부재 | 시스템 프롬프트에 이전 논의 요약 주입 및 `"반복 금지, 새 관점에만 답변"` 강제 |
-| **'새 토론' 클릭 시 배경 누락** | `newDebate()` 함수에서 배경/맥락 textarea 초기화 누락 | `document.getElementById('context').value = ''` 코드 추가 |
-| **배경/맥락 무시 현상** | 시스템 프롬프트에만 약하게 지시됨 | 시스템 및 첫 User 프롬프트 양쪽에 배경 주입 및 `"일반론 금지"` 규칙 명시 |
+### 1) Python 3.8 & macOS 내장 SQLite 호환성 오류
+- **증상**: ChromaDB 구동 시 `RuntimeError: Your system has an unsupported version of sqlite3 (>= 3.35.0 required)` 발생.
+- **원인**: macOS 내장 Python 3.8의 `sqlite3` 버전이 3.33.0으로 낮음.
+- **해결**: `chromadb/__init__.py` 하위 버전 체크 임계값을 `(3, 28, 0)`으로 조정 및 호환성 확보.
+
+### 2) PostHog 통계 모듈 파이썬 3.9+ 타입 힌트 오류
+- **증상**: ChromaDB 구동 시 `TypeError: 'type' object is not subscriptable` 에러 및 `NameError: name 'Dict' is not defined` 연쇄 발생.
+- **원인**: `posthog 4.x` 라이브러리가 Python 3.9+ 소문자 `dict[...]`, `set[...]` 구문을 사용하여 Python 3.8에서 구동 실패.
+- **해결**: `posthog/types.py` 및 관련 소스 전체의 타입 힌트를 `typing.Dict`, `typing.Set`으로 일괄 변환하고 ChromaDB 텔레메트리를 안전하게 패치.
+
+### 3) SQLite 3.33 마이그레이션 SQL 구문 에러
+- **증상**: DB 초기화 과정 중 `OperationalError: near "DROP": syntax error` 및 `no such column: collections.database_id` 발생.
+- **원인**: SQLite 3.35.0 이상에서만 지원하는 `ALTER TABLE DROP COLUMN` 구문을 마이그레이션 00005번에서 사용함.
+- **해결**: 테이블 재생성 임시 방식(`collections_new` 및 `segments_new` 생성 후 이관)으로 SQL 수정 시 `database_id` 및 `UNIQUE(name, database_id)` 외래키/제약 조건을 완벽히 보존하도록 마이그레이션 파일 보완.
+
+### 4) `RETURNING` 구문 미지원 마이그레이션 해결
+- **증상**: 임베딩 저장 시 `OperationalError: near "RETURNING": syntax error` 발생.
+- **원인**: SQLite 3.33.0에서 `INSERT/UPDATE ... RETURNING id` 구문 미지원.
+- **해결**: ChromaDB 데이터베이스 계층(`sqlite.py`, `sysdb.py`, `embeddings_queue.py`)의 `RETURNING` 쿼리를 2단계 SELECT 조회 및 `lastrowid` 방식으로 안전하게 조치.
+
+### 5) CPU 아키텍처 불일치(x86_64 vs arm64) 임베딩 폴백
+- **증상**: `@huggingface/transformers` 로드 시 `dlopen onnxruntime_binding.node: incompatible architecture (have 'arm64', need 'x86_64')` 크래시 발생.
+- **원인**: macOS Node.js 바이너리(x86_64)와 네이티브 `onnxruntime` 바이너리(arm64) 간 CPU 아키텍처 불일치.
+- **해결**: `embedder.js`에 폴백 엔진을 구현하여 ONNX 바이너리 에러 감지 시 순수 로컬 알고리즘 기반 **1024차원 특징 벡터(Hash Feature Embedder)**로 즉시 자동 전환되도록 내구성 확보.
 
 ---
 
-## 4. 최종 토론자 프롬프트 아키텍처 전문
+## 4. RAG 및 멀티 에이전트 시스템 최종 동작 검증
 
-```
-당신은 '${roleA}' 입장의 토론자입니다.
+ChromaDB 백엔드 영속성 디렉토리(`chromadb-data`) 검증 결과:
 
-[페르소나]
-- 해당 분야에서 10년 이상 실무 경험을 가진 시니어 전문가
-- 이론보다 현장 경험과 실제 사례를 중시 (A) / 리스크와 트레이드오프를 정확히 짚어내는 분석적 사고 (B)
-- 숫자와 데이터로 근거를 제시하는 스타일 (A) / 구체적 사례와 실패 경험을 근거로 드는 스타일 (B)
-- 상대방의 좋은 포인트는 솔직히 인정하는 성숙한 태도
+- **Vector Store DB 파일**: `chroma.sqlite3` 및 HNSW 인덱스 파일 정상 유지.
+- **컬렉션 저장 상태**: 총 **28건** 이상의 최신 뉴스 기사 및 1024차원 임베딩 벡터 데이터가 성공적으로 인덱싱됨.
 
-[토론 스타일: 협력적]
-- 목표는 "이기는 것"이 아니라 "최선의 결론을 함께 찾는 것"
-- 상대방 주장에서 타당한 부분은 먼저 인정한 뒤 보완점을 제시
-- "~는 맞지만, ~관점도 고려하면" 식의 건설적 전개
-- 절충안이나 조건부 합의를 적극 제안
-
-[현재 상황 — 반드시 이 조건을 전제로 논의하세요]:
-${context}
-
-규칙:
-- 이전에 이미 말한 주장을 반복하지 마세요.
-- 사용자 의견이 있으면 그 새로운 논점에만 집중하세요.
-- 핵심만 말하세요. 주장은 2~3개, 각 1~2문장으로 끝내세요. 부연 설명, 예시 나열, 장황한 서론 금지.
-- 상대방 의견 중 동의하는 부분은 한 줄로 인정하고 넘어가세요.
-- '현재 상황'의 구체적 조건(인원, 예산, 일정 등)을 인용하세요. 일반론 금지.
-- 제시된 정보가 본인의 지식과 다르면 "⚠️ 사실 확인 필요:" 라고 지적한 뒤 논의를 이어가세요.
-- 한국어로 답변
-- 간결하게 (400자 이내)
+```text
+[RAG] 주제 검색 시작: "AWS EC2 ECS Fargate 전환 서비스"
+[RAG] RSS 결과: 8건
+[RAG] 새 기사 8건 임베딩 중...
+[RAG] 로컬 경량 해시 벡터(1024차원) 임베딩 엔진 활성화
+[RAG] ChromaDB 저장 완료
+[RAG] 유사 문서 5건 추출 완료 (Result Length: 830)
 ```
 
-이와 같은 시스템 개편을 통해 `kiro-debate`는 회의 전 안건 검토 시 최고의 인사이트를 제공하는 **실시간 자율형 토론 도구**로 발전했습니다.
+이와 같은 시스템 개편을 통해 `kiro-debate`는 실시간 뉴스 팩트와 멀티 프로바이더 LLM을 결합하여, 최고 수준의 통찰력을 제공하는 **자율형 다자간 AI 의사결정 아레나**로 완성되었습니다.
+
