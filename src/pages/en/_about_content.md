@@ -17,10 +17,10 @@ In the initial period after joining, I will focus on quickly understanding your 
 
 ---
 
-## Work Experience (18 years 7 months)
+## Work Experience (18 years 9 months)
 
 ### Homeplus
-**2022.04 - Present (4 years 4 months)** | Full-time
+**2022.04 - 2026.09.11 (4 years 6 months)** | Full-time
 
 #### AI Ops Failure Analysis System Based on AWS Bedrock and Slack Interactivity
 **Project: AI Ops Failure Analysis System Based on AWS Bedrock and Slack Interactivity**
