@@ -17,7 +17,21 @@ In the initial period after joining, I will focus on quickly understanding your 
 
 ---
 
-## Work Experience (18 years 9 months)
+## Work Experience (19 years)
+
+### GS Bizple
+**2026.09.21 - Present (3 months)** | Full-time
+
+#### Cloud Infrastructure Operations for the Group-wide GenAI/AX Platform
+**Project: Cloud Infrastructure Operations for the Group-wide GenAI/AX Platform**
+
+- **Objective**: To reliably operate the in-house generative AI and no-code AI agent platform used by employees of the GS holding company and all affiliates, and to secure AWS infrastructure that can scale flexibly as users and affiliates grow.
+- **Key Activities and Contributions**:
+  - Operated AWS-based platform infrastructure and managed its availability.
+  - Monitored integration environments for external LLMs such as AWS Bedrock and container-based application infrastructure, and optimized traffic and resources.
+  - Provided infrastructure scaling and technical support for group-wide events such as the Group AI Hackathon and for service expansion to new affiliates.
+
+---
 
 ### Homeplus
 **2022.04 - 2026.09.11 (4 years 6 months)** | Full-time
