@@ -6,7 +6,7 @@ heroImage: "../../../assets/hero_harness_arch.jpg"
 categories: ["Infrastructure", "Terraform", "Security"]
 ---
 
-AWS 인프라 자원을 Terraform 및 OpenTofu로 안전하고 일관성 있게 관리하기 위해 고안된 **IaC 전용 에이전트 하네스(Q-SE Harness)**의 통합 기술 명세서입니다. 본 하네스는 티켓 기반 작업 관리, 자동 검증 체이닝, 실시간 가드레일 및 자가 진화형 학습 엔진(Instinct)을 포함합니다.
+AWS 인프라 자원을 Terraform 및 OpenTofu로 안전하고 일관성 있게 관리하기 위해 고안된 <strong>IaC 전용 에이전트 하네스(Q-SE Harness)</strong>의 통합 기술 명세서입니다. 본 하네스는 티켓 기반 작업 관리, 자동 검증 체이닝, 실시간 가드레일 및 자가 진화형 학습 엔진(Instinct)을 포함합니다.
 
 ---
 

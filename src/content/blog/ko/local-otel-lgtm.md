@@ -6,9 +6,9 @@ heroImage: "../../../assets/hero_otel_lgtm.jpg"
 categories: ["DevOps", "Observability", "Docker", "OpenTelemetry"]
 ---
 
-마이크로서비스 아키텍처(MSA) 환경이 고도화됨에 따라 여러 독립된 서비스 간의 호출 관계를 추적하고, 장애 발생 시 원인을 빠르게 규명하는 가시성(Observability) 체계가 핵심 과제로 부상했습니다. 이를 해결하기 위해 벤더 중립적 데이터 수집 표준인 **OpenTelemetry(OTel)**와 Grafana Labs의 오픈소스 가시성 스택인 **LGTM(Loki, Grafana, Tempo, Mimir/Prometheus)**의 연동 조합이 업계 표준으로 자리 잡고 있습니다.
+마이크로서비스 아키텍처(MSA) 환경이 고도화됨에 따라 여러 독립된 서비스 간의 호출 관계를 추적하고, 장애 발생 시 원인을 빠르게 규명하는 가시성(Observability) 체계가 핵심 과제로 부상했습니다. 이를 해결하기 위해 벤더 중립적 데이터 수집 표준인 <strong>OpenTelemetry(OTel)</strong>와 Grafana Labs의 오픈소스 가시성 스택인 <strong>LGTM(Loki, Grafana, Tempo, Mimir/Prometheus)</strong>의 연동 조합이 업계 표준으로 자리 잡고 있습니다.
 
-본 글에서는 로컬 Docker 환경에서 각 컴포넌트를 독립적으로 분리 구축하고, **Python(수동 계측)**과 **Java(자동 계측)** 애플리케이션의 **Trace · Metric · Log** 데이터를 수집하여 **RED 지표** 및 **컨테이너 리소스 대시보드**로 통합 시각화하는 전체 아키텍처와 실무 적용 방안을 다룹니다.
+본 글에서는 로컬 Docker 환경에서 각 컴포넌트를 독립적으로 분리 구축하고, <strong>Python(수동 계측)</strong>과 **Java(자동 계측)** 애플리케이션의 **Trace · Metric · Log** 데이터를 수집하여 **RED 지표** 및 **컨테이너 리소스 대시보드**로 통합 시각화하는 전체 아키텍처와 실무 적용 방안을 다룹니다.
 
 ---
 
@@ -59,7 +59,7 @@ categories: ["DevOps", "Observability", "Docker", "OpenTelemetry"]
 
 1. **컴포넌트 개별 분리**: All-in-one 단일 이미지 대신 각 백엔드(Mimir, Loki, Tempo, Grafana)를 독립 컨테이너로 배포하여 프로덕션과 동일한 모듈형 구조를 확보합니다.
 2. **OTel Collector 중간 경유**: 데이터 라우팅, 배치 버퍼링, 보안 속성 주입, 필터링 logic을 Collector에 위임하여 앱 코드와의 의존성을 분리합니다.
-3. **OpenTelemetry 표준 준수**: 벤더 특정 SDK 대신 OTLP 표준 프로토콜로 통일하여 백엔드 교체 시 소스 코드 수정 비용을 제로화합니다.
+3. **OpenTelemetry 표준 준수**: 벤더 특정 SDK 대신 OTLP 표준 프로토콜로 통일하여 백엔드 교체 시 애플리케이션 코드 수정을 최소화합니다.
 4. **cAdvisor 실무 패턴**: 프로덕션 Kubernetes(kubelet cAdvisor)와 동일한 컨테이너 모니터링 방식을 로컬 Docker 환경에 적용합니다.
 5. **Trace-Log-Metric 상호 연동**: Grafana 데이터소스 provisioning을 통해 Tempo 트레이스 스팬에서 Loki 로그 및 Mimir 메트릭으로 원클릭 탐색이 가능합니다.
 
@@ -135,7 +135,7 @@ service:
 
 ## 3. 애플리케이션 계측 기법: 수동 계측 vs 자동 계측
 
-가시성 데이터를 수집하는 방식은 앱 코드에 SDK를 명시적으로 도입하는 **수동 계측(Manual)**과, 런타임 바이트코드를 조작하는 **자동 계측(Automatic)**으로 구분됩니다.
+가시성 데이터를 수집하는 방식은 앱 코드에 SDK를 명시적으로 도입하는 <strong>수동 계측(Manual)</strong>과, 런타임 바이트코드를 조작하는 <strong>자동 계측(Automatic)</strong>으로 구분됩니다.
 
 ### ① Python Flask 앱 (OTel SDK 수동 계측)
 

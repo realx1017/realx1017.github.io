@@ -54,12 +54,12 @@ graph TD
 ### ② Contact Flow (IaC 관리)
 콘솔에서의 수동 생성을 배제하고 Terraform(`aws_connect_contact_flow`)을 사용하여 코드로 관리합니다. (설정 파일: `config/connect/contact_flow/oncall-tts-flow.yaml`)
 - **동작 순서**: 진입점 ➡️ 재생 프롬프트(SSML, 한국어 낭독) ➡️ 연결 해제
-- **SSML 낭독 설정**: Lambda가 전달한 Attributes 값(`$.Attributes.message`)을 Amazon Polly가 한국어로 올바르게 발음하도록 컨택트 플로우의 TextType을 **`ssml`**로 설정합니다.
+- **SSML 낭독 설정**: Lambda가 전달한 Attributes 값(`$.Attributes.message`)을 Amazon Polly가 한국어로 올바르게 발음하도록 컨택트 플로우의 TextType을 <strong>`ssml`</strong>로 설정합니다.
 
 ### ③ 비용 구조 및 이점
 - **기본 사용료**: 인스턴스 기본 유지 비용은 **무료**이며, 사용량 기반 과금(Pay-as-you-go)을 따릅니다.
 - **통화 비용**: Voice 아웃바운드 통화료 $0.038/분 + 한국 DID 전화번호 유지 비용 약 $0.06/일이 발생합니다.
-- **핵심 이점**: 전화번호를 할당하지 않거나 발신한 통화가 없을 경우 **기본 운영 비용이 $0(Zero)**이므로 인프라 유지 비용이 비약적으로 최소화됩니다.
+- **핵심 이점**: 전화번호를 할당하지 않거나 발신한 통화가 없을 경우 <strong>기본 운영 비용이 $0(Zero)</strong>이므로 사용하지 않는 동안에는 유지 비용이 들지 않습니다.
 
 ---
 

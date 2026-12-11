@@ -24,7 +24,7 @@ Kiro CLI 기반 자율형 에이전트를 안정적으로 운영하기 위해서
 
 ## 2. 시스템 아키텍처 (Zero-Dependency)
 
-`kiro-dashboard`는 외부 npm 모듈 의존성(Express, React 등) 없이 **Node.js 순수 내장 라이브러리(`http`, `fs`, `path`)**로 구축되어 압축 및 배포가 매우 용이하며 빠른 실행 속도를 자랑합니다.
+`kiro-dashboard`는 외부 npm 모듈 의존성(Express, React 등) 없이 <strong>Node.js 순수 내장 라이브러리(`http`, `fs`, `path`)</strong>로 구축되어, `npm install` 없이 Node.js만 있으면 실행할 수 있습니다.
 
 ```mermaid
 graph TD

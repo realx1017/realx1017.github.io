@@ -174,7 +174,7 @@ Since the Incident Analysis Bot receives external HTTP requests from Slack and a
 
 ## 6. Operational Cost Analysis (Cost Optimization)
 
-By building a 100% serverless, on-demand infrastructure with no always-on servers, operating costs were dramatically minimized:
+By building a 100% serverless, on-demand infrastructure with no always-on servers, costs are incurred only when an analysis runs:
 - **Lambda Cost**: Approx 30-50s run duration with 256MB memory allocation ➡️ **~$0.0002 / run**
 - **AWS Bedrock Cost**: Claude 4.5 using 2,000 input tokens + 1,200 output tokens ➡️ **~$0.01 / run**
 - **Total Estimated Cost**: Running 10 analyses a day sums to a **monthly total of around $3 to $4 (less than 5,000 KRW)**. (This represents a **95%+ cost reduction** compared to hosting web applications on always-on EC2 instances.)
